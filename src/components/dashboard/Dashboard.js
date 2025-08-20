@@ -24,9 +24,6 @@ import {
   TextField,
   Tooltip, 
   Typography, 
-  alpha, 
-  createTheme,
-  styled, 
   useTheme, 
   ToggleButton, 
   ToggleButtonGroup,
@@ -35,8 +32,23 @@ import {
   ListItemText
 } from '@mui/material';
 import { 
+  dashboardTheme, 
+  StatIcon, 
+  StyledButton, 
+  StyledLinearProgress, 
+  ChartContainer, 
+  StatCard, 
+  StatValue, 
+  StatLabel, 
+  SectionTitle, 
+  FilterContainer, 
+  TableContainer,
+  GradientBox
+} from './Dashboard.styles';
+import { 
   Search as SearchIcon, 
-  Refresh as RefreshIcon, 
+  Refresh as RefreshIcon,
+  GetApp as DownloadIcon,
   GridView as GridViewIcon, 
   TableView as TableViewIcon,
   Description as LicenseIcon,
@@ -44,7 +56,6 @@ import {
   TableChart as CsvIcon,
   Email as EmailIcon,
   Memory as MemoryIcon,
-  Download as DownloadIcon,
   ArrowDropDown as ArrowDropDownIcon,
   FilterList as FilterIcon,
   CheckCircleOutline as CheckCircleOutlineIcon,
@@ -62,7 +73,8 @@ import {
   InsertChart as ChartIcon,
   TableChart as TableIcon,
   TableRows as TableIcon2,
-  PictureAsPdf as PdfIcon
+  PictureAsPdf as PdfIcon,
+  Close as CloseIcon
 } from '@mui/icons-material';
 import LicenseViewer from '../LicenseViewer';
 import { generateLicensePdf } from '../../utils/generatePdf';
@@ -87,6 +99,8 @@ import FeatureDetail from './FeatureDetail';
 import LicenseFileViewer from './LicenseFileViewer';
 import StatusChip from './StatusChip';
 import UserListDialog from './UserListDialog';
+import Snackbar from '@mui/material/Snackbar';
+import MuiAlert from '@mui/material/Alert';
 
 // Error boundary for charts
 class ChartErrorBoundary extends React.Component {
@@ -262,93 +276,8 @@ const transformLicenseData = (apiResponse) => {
   return features;
 };
 
-// Custom theme for the dashboard
-const dashboardTheme = createTheme({
-  typography: {
-    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
-    h1: { fontWeight: 700, fontSize: '2rem', lineHeight: 1.2 },
-    h2: { fontWeight: 600, fontSize: '1.5rem', lineHeight: 1.3 },
-    h3: { fontWeight: 600, fontSize: '1.25rem', lineHeight: 1.4 },
-    body1: { fontSize: '0.9375rem', lineHeight: 1.6 },
-    button: { textTransform: 'none', fontWeight: 500 }
-  },
-  palette: {
-    primary: { main: '#4b6cb7', light: '#7d9bd4', dark: '#2a4a8a', contrastText: '#fff' },
-    secondary: { main: '#ff7043', light: '#ffa270', dark: '#c63f17', contrastText: '#fff' },
-    error: { main: '#f44336', light: '#e57373', dark: '#d32f2f', contrastText: '#fff' },
-    warning: { main: '#ff9800', light: '#ffb74d', dark: '#f57c00', contrastText: '#fff' },
-    success: { main: '#4caf50', light: '#81c784', dark: '#388e3c', contrastText: '#fff' },
-    background: { default: '#f8fafc', paper: '#ffffff' },
-    text: { primary: '#1e293b', secondary: '#64748b', disabled: '#94a3b8' },
-    divider: '#e2e8f0'
-  },
-  shape: { borderRadius: 12 },
-  components: {
-    MuiButton: {
-      styleOverrides: {
-        root: {
-          borderRadius: 8,
-          boxShadow: 'none',
-          padding: '8px 16px',
-          textTransform: 'none',
-          fontWeight: 500,
-          '&:hover': { boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }
-        }
-      }
-    },
-    MuiCard: {
-      styleOverrides: {
-        root: {
-          borderRadius: 12,
-          boxShadow: '0 2px 12px rgba(0,0,0,0.05)',
-          border: '1px solid',
-          borderColor: 'divider',
-          transition: 'all 0.3s ease',
-          '&:hover': { boxShadow: '0 8px 24px rgba(0,0,0,0.08)' }
-        }
-      }
-    }
-  }
-});
+// Theme and styled components are now imported from Dashboard.styles.js
 
-// Styled components
-const GradientBox = styled(Box)(({ theme }) => ({
-  background: 'linear-gradient(135deg, #4b6cb7 0%, #182848 100%)',
-  color: theme.palette.common.white,
-  padding: theme.spacing(3, 4),
-  borderRadius: '12px',
-  marginBottom: theme.spacing(4),
-  boxShadow: '0 4px 20px 0 rgba(0,0,0,0.1)'
-}));
-
-const StatCard = styled(Card)(({ theme }) => ({
-  borderRadius: '12px',
-  padding: theme.spacing(3),
-  height: '100%',
-  background: theme.palette.background.paper,
-  boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
-  border: '1px solid',
-  borderColor: theme.palette.divider,
-  transition: 'all 0.3s ease',
-  '&:hover': {
-    transform: 'translateY(-4px)',
-    boxShadow: '0 6px 16px rgba(0,0,0,0.08)'
-  }
-}));
-
-const StatIcon = styled(Box, {
-  shouldForwardProp: (prop) => prop !== 'color',
-})(({ theme, color = 'primary' }) => ({
-  width: 44,
-  height: 44,
-  borderRadius: '12px',
-  backgroundColor: alpha(theme.palette[color].main, 0.1),
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  color: theme.palette[color].main,
-  fontSize: '1.25rem'
-}));
 
 const LinearProgressWithLabel = ({ value = 0, color = 'primary', ...props }) => {
   // Ensure value is a valid number between 0 and 100
@@ -357,20 +286,11 @@ const LinearProgressWithLabel = ({ value = 0, color = 'primary', ...props }) => 
   return (
     <Box sx={{ display: 'flex', alignItems: 'center' }}>
       <Box sx={{ width: '100%', mr: 1 }}>
-        <LinearProgress 
+        <StyledLinearProgress 
           variant="determinate"
           value={progressValue}
           color={color}
           {...props} 
-          sx={{
-            height: 8,
-            borderRadius: 4,
-            backgroundColor: (theme) => alpha(theme.palette[color].main, 0.1),
-            '& .MuiLinearProgress-bar': {
-              borderRadius: 4
-            },
-            ...props.sx
-          }}
         />
       </Box>
     </Box>
@@ -383,16 +303,6 @@ LinearProgressWithLabel.propTypes = {
   color: PropTypes.oneOf(['primary', 'secondary', 'error', 'info', 'success', 'warning'])
 };
 
-const StyledButton = styled(Button)({
-  textTransform: 'none',
-  borderRadius: '24px',
-  padding: '8px 20px',
-  fontWeight: 500,
-  boxShadow: 'none',
-  '&:hover': {
-    boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-  }
-});
 
 const Dashboard = () => {
   const [anchorEl, setAnchorEl] = useState(null);
@@ -417,6 +327,7 @@ const Dashboard = () => {
   const [sortBy, setSortBy] = useState('feature');
   const [sortOrder, setSortOrder] = useState('asc');
   const [userListOpen, setUserListOpen] = useState(false);
+  const [noNewData, setNoNewData] = useState(false);
   
   // Fetch features for a specific tool
   const fetchFeaturesByTool = useCallback(async (tool) => {
@@ -633,7 +544,7 @@ const Dashboard = () => {
           
           // If it's from a Synopsys file, include it
           if (isFromSynopsysFile) {
-            console.log(`✅ Including Synopsys feature: ${feature.feature} from ${feature.filename}`);
+            console.log(`Including Synopsys feature: ${feature.feature} from ${feature.filename}`);
             return true;
           }
           
@@ -661,13 +572,13 @@ const Dashboard = () => {
           const matchesPattern = synopsysPatterns.some(pattern => {
             const matches = pattern.test(featureName);
             if (matches) {
-              console.log(`✅ Pattern ${pattern} matched for ${featureName}`);
+              console.log(`Pattern ${pattern} matched for ${featureName}`);
             }
             return matches;
           });
           
           // Log the feature check for debugging
-          console.log(`🔍 Synopsys check for ${feature.feature}:`, {
+          console.log(`Synopsys check for ${feature.feature}:`, {
             tool: featureToolLower,
             vendor: vendorLower,
             filename: feature.filename,
@@ -918,19 +829,28 @@ const Dashboard = () => {
     try {
       if (isManualRefresh) {
         setIsRefreshing(true);
+        setNoNewData(false); // Reset no new data flag on manual refresh
+        // Store current features for comparison
+        const previousFeatures = [...features];
         // Clear cache to force fresh data
         featuresCache.current = null;
+        
+        // Fetch fresh data
+        await fetchLicenseData();
+        
+        // Check if the data has changed
+        if (JSON.stringify(previousFeatures) === JSON.stringify(features)) {
+          setNoNewData(true);
+          // Auto-hide the message after 3 seconds
+          setTimeout(() => setNoNewData(false), 3000);
+        }
       } else if (features.length === 0) {
         setLoading(true);
-      }
-      
-      // Only show cached data if not a manual refresh
-      if (featuresCache.current && !isManualRefresh) {
+        await fetchLicenseData();
+      } else if (featuresCache.current) {
+        // Only show cached data if not a manual refresh
         setFeatures(featuresCache.current);
       }
-      
-      // Always fetch fresh data
-      await fetchLicenseData();
     } catch (err) {
       console.error('Error in fetchData:', err);
       setError('Failed to refresh data. Please try again.');
@@ -1228,6 +1148,22 @@ const Dashboard = () => {
 
   return (
     <Box sx={{ p: 3 }}>
+      {/* Snackbar for showing 'No new data' message */}
+      <Snackbar
+        open={noNewData}
+        autoHideDuration={3000}
+        onClose={() => setNoNewData(false)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <MuiAlert 
+          onClose={() => setNoNewData(false)}
+          severity="info"
+          variant="filled"
+          sx={{ width: '100%' }}
+        >
+          No new data found. The dashboard is up to date.
+        </MuiAlert>
+      </Snackbar>
       {/* Header with Tabs */}
       <Box sx={{ mb: 3 }}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
